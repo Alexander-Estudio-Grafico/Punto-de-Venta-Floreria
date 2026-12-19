@@ -160,7 +160,7 @@ function render(){
  let q=($('search').value||'').toLowerCase();
  $('grid').innerHTML=products.map((p,i)=>({p,i})).filter(({p})=>(cat==='Todos'||p.categoria===cat)&&p.nombre.toLowerCase().includes(q))
   .map(({p,i})=>`<button class="card" onclick="add(${i})"><div class="emoji">${EMOJI[p.categoria]||'🍬'}</div><b>${p.nombre}</b><span class="price">${money(p.precio)}</span><div class="stock ${p.existencia<=5?'low':''}">${p.existencia<=0?'Sin existencia':'Existencia: '+p.existencia+(p.existencia<=5?' ⚠️ poco':'')}</div></button>`).join('')||'<p class="small">Sin productos en esta categoría.</p>';
- $('cart').innerHTML=cart.length?cart.map((it,i)=>`<div class="row"><span>${it.nombre}<br><small>${money(it.precio)}</small></span><span><button onclick="qty(${i},-1)">−</button> ${it.cantidad} <button onclick="qty(${i},1)">+</button></span><b>${money(it.precio*it.cantidad)}</b></div>`).join(''):'<p class="small">Toca un producto para agregarlo.</p>';
+ $('cart').innerHTML=cart.length?cart.map((it,i)=>`<div class="row"><span>${it.nombre}<br><small>$ <input type="number" value="${it.precio}" min="0" step="any" onchange="setPrice(${i},this.value)" style="width:78px;padding:5px 7px;margin:2px 0;font-size:15px;border-radius:8px" title="Precio editable"> c/u ✏️</small></span><span><button onclick="qty(${i},-1)">−</button> ${it.cantidad} <button onclick="qty(${i},1)">+</button></span><b>${money(it.precio*it.cantidad)}</b></div>`).join(''):'<p class="small">Toca un producto para agregarlo.</p>';
  $('total').textContent=money(total());
  let rec=parseFloat($('received').value)||0;
  $('change').textContent=money(Math.max(0,rec-total()));
@@ -201,6 +201,7 @@ function render(){
 function add(i){let p=products[i],ex=cart.find(x=>x.idx===i);
  if(p.existencia<=((ex&&ex.cantidad)||0))return alert('Ya no hay existencia de '+p.nombre);
  if(ex)ex.cantidad++;else cart.push({idx:i,nombre:p.nombre,precio:p.precio,cantidad:1});render()}
+function setPrice(i,v){let p=parseFloat(v); if(!isNaN(p)&&p>=0)cart[i].precio=p; render()}
 function qty(i,d){cart[i].cantidad+=d;if(cart[i].cantidad<=0)cart.splice(i,1);render()}
 function addManual(){let n=$('mn').value.trim()||'Producto manual',p=parseFloat($('mp').value)||0,g=parseFloat($('mg').value)||0;
  if(!p)return alert('Pon el precio');
