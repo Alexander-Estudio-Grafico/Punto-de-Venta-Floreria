@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Florería Lunaria - Detalles que duran</title>
+<style>
+*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{margin:0;background:#fff7ed;color:#1f2937}
+header{background:#000;color:#fff;padding:16px 22px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+header h1{margin:0;font-size:26px}nav{display:flex;gap:8px}
+nav button{background:#ffffff33;color:#fff;border:2px solid #ffffff66;padding:10px 18px;border-radius:999px;font-weight:800;cursor:pointer;font-size:15px}
+nav button.active{background:#fff;color:#000}
+main{max-width:1280px;margin:auto;padding:16px}
+.pos{display:grid;grid-template-columns:1fr 380px;gap:16px;align-items:start}
+@media(max-width:900px){.pos{grid-template-columns:1fr}}
+input,select{width:100%;padding:12px;border:1px solid #e5e7eb;border-radius:12px;font-size:16px;background:#fff;margin:4px 0 10px}
+.cats{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.cats button{border:2px solid #fbcfe8;background:#fff;padding:9px 14px;border-radius:999px;font-weight:700;cursor:pointer}
+.cats button.active{background:#db2777;color:#fff;border-color:#db2777}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.card{background:#fff;border:2px solid #fde68a;border-radius:18px;padding:16px;cursor:pointer;text-align:left;box-shadow:0 2px 8px #0000000d}
+.card:hover{border-color:#db2777;transform:translateY(-1px)}
+.emoji{font-size:34px}.card b{display:block;font-size:17px;margin:6px 0}.price{font-size:23px;font-weight:900;color:#db2777}
+.stock{color:#6b7280;font-size:13px;margin-top:4px}.low{color:#dc2626;font-weight:800}
+.panel{background:#fff;border-radius:18px;padding:18px;box-shadow:0 2px 12px #00000012;margin-bottom:16px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #f3f4f6}
+button{border:0;border-radius:10px;padding:9px 13px;font-weight:800;cursor:pointer;background:#fce7f3;color:#831843}
+.primary{background:#db2777;color:#fff;width:100%;padding:17px;font-size:19px;margin-top:12px}
+.total{font-size:34px;font-weight:900;text-align:right;margin:12px 0}
+.bills{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.small{font-size:13px;color:#6b7280}
+.hidden{display:none}table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px solid #eee;text-align:left}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:#fff;border-radius:16px;padding:16px;box-shadow:0 2px 8px #0001}.stat b{font-size:26px;display:block;color:#db2777}
+label{font-weight:700;font-size:14px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:600px){.two{grid-template-columns:1fr}}
+
+.bar-row{margin:18px 0}.bar-label{display:flex;justify-content:space-between;font-weight:800;margin-bottom:6px}
+.bar-track{background:#f3f4f6;border-radius:999px;height:34px;overflow:hidden}
+.bar-fill{height:100%;border-radius:999px;transition:width .4s}
+</style></head><body>
+<header><h1>🌹 Florería Lunaria <span style="font-size:15px;font-weight:600;opacity:.85">- Detalles que duran</span></h1>
+<nav><button id="tab-cobrar" class="active" onclick="show('cobrar')">Cobrar</button>
+<button id="tab-productos" onclick="show('productos')">Productos</button>
+<button id="tab-insumos" onclick="show('insumos')">Insumos</button>
+<button id="tab-ventas" onclick="show('ventas')">Ventas</button>
+<button id="tab-estadisticas" onclick="show('estadisticas')">📊 Estadísticas</button>
+<button id="tab-sync" onclick="show('sync')">☁️ Excel</button></nav></header>
+<main>
+<!-- COBRAR -->
+<section id="view-cobrar"><div class="pos"><div>
+<input id="search" placeholder="🔎 Buscar producto..." oninput="render()">
+<div class="cats" id="cats"></div><div class="grid" id="grid"></div>
+<div class="panel" style="margin-top:16px"><h3>➕ Producto manual / a granel</h3>
+<div class="two"><div><label>Nombre</label><input id="mn" placeholder="Ej. Rosa eterna suelta"></div>
+<div><label>Precio o precio por kilo</label><input id="mp" type="number" placeholder="0"></div></div>
+<div class="two"><div><label>Gramos (solo granel, opcional)</label><input id="mg" type="number" placeholder="Ej. 250"></div>
+<div><label>&nbsp;</label><button class="primary" style="margin:0;padding:13px" onclick="addManual()">Agregar al ticket</button></div></div>
+<p class="small">Si pones gramos, se calcula: precio por kilo × gramos ÷ 1000. Si no, se agrega al precio que pongas.</p></div>
+</div>
+<aside class="panel"><h2 style="margin-top:0">🧾 Ticket</h2><div id="cart"></div>
+<div class="total" id="total">$0.00</div>
+<label>Método de pago</label><select id="pay" onchange="render()"><option>Efectivo</option><option>Tarjeta</option><option>Transferencia</option></select>
+<label>Recibido</label><input id="received" type="number" placeholder="0" oninput="render()">
+<div class="bills"><button onclick="bill(20)">$20</button><button onclick="bill(50)">$50</button><button onclick="bill(100)">$100</button><button onclick="bill(200)">$200</button><button onclick="bill(500)">$500</button><button onclick="billExact()">Exacto</button></div>
+<div class="row"><span>Cambio</span><b id="change" style="font-size:22px;color:#059669">$0.00</b></div>
+<button class="primary" onclick="checkout()">Cobrar</button>
+<button style="width:100%;margin-top:8px" onclick="cart=[];received.value='';render()">Vaciar ticket</button>
+</aside></div></section>
+
+<!-- PRODUCTOS -->
+<section id="view-productos" class="hidden">
+<div class="panel"><h2 id="formTitle">Agregar producto</h2>
+<div class="two"><div><label>Nombre</label><input id="pn"></div>
+<div><label>Categoría</label><select id="pc"></select></div></div>
+<div class="two"><div><label>Precio</label><input id="pp" type="number"></div>
+<div><label>Existencia</label><input id="ps" type="number"></div></div>
+<button class="primary" onclick="saveProduct()">Guardar producto</button>
+<button style="width:100%;margin-top:8px" onclick="cancelEdit()">Cancelar</button></div>
+<div class="panel"><table><thead><tr><th>Producto</th><th>Categoría</th><th>Precio</th><th>Existencia</th><th></th></tr></thead><tbody id="ptable"></tbody></table></div>
+</section>
+
+
+<!-- INSUMOS -->
+<section id="view-insumos" class="hidden">
+<div class="stats">
+<div class="stat">Total invertido en insumos<b id="ins-total">$0.00</b></div>
+<div class="stat">Insumos registrados<b id="ins-count">0</b></div>
+</div>
+<div class="panel"><h2 id="insFormTitle">Agregar insumo</h2>
+<div class="two"><div><label>¿Qué compraste?</label><input id="in-nombre" placeholder="Ej. Listón satinado, papel coreano, palitos..."></div>
+<div><label>¿Para qué paquete es?</label><select id="in-paquete"></select></div></div>
+<div class="two"><div><label>Cantidad que compraste</label><input id="in-cantidad" type="number" placeholder="Ej. 100"></div>
+<div><label>Unidad</label><select id="in-unidad"><option>piezas</option><option>bolsas</option><option>paquetes</option><option>kg</option><option>gramos</option><option>litros</option><option>metros</option><option>cajas</option></select></div></div>
+<div class="two"><div><label>¿Cuánto te costó en total?</label><input id="in-costo" type="number" placeholder="Ej. 85"></div>
+<div><label>¿Dónde lo compraste? (opcional)</label><input id="in-proveedor" placeholder="Ej. Dulcería del centro"></div></div>
+<div class="two"><div><label>Fecha de compra</label><input id="in-fecha" type="date"></div>
+<div><label>¿Cuánto te queda? (opcional)</label><input id="in-queda" type="number" placeholder="Si lo dejas vacío, queda igual a lo comprado"></div></div>
+<button class="primary" onclick="saveInsumo()">Guardar insumo</button>
+<button style="width:100%;margin-top:8px" onclick="cancelInsumo()">Cancelar</button></div>
+
+<div class="panel"><h3>💰 Costo de insumos por paquete</h3><div id="insResumen"></div></div>
+
+<div class="panel"><h3>📦 Insumos registrados</h3>
+<input id="insSearch" placeholder="🔎 Buscar insumo..." oninput="render()">
+<div style="overflow-x:auto"><table><thead><tr><th>Insumo</th><th>Para</th><th>Comprado</th><th>Queda</th><th>Costo</th><th>Costo x unidad</th><th>Fecha</th><th></th></tr></thead>
+<tbody id="insTable"></tbody></table></div></div>
+</section>
+
+<!-- VENTAS -->
+<section id="view-ventas" class="hidden">
+<div class="stats">
+<div class="stat">Vendido hoy<b id="st-total">$0.00</b></div>
+<div class="stat">Ventas hoy<b id="st-count">0</b></div>
+<div class="stat">Efectivo<b id="st-efe">$0.00</b></div>
+<div class="stat">Tarjeta / Transferencia<b id="st-otros">$0.00</b></div></div>
+<div class="panel"><button onclick="exportCSV()">⬇️ Exportar ventas a Excel (CSV)</button>
+<div id="salesList" style="margin-top:12px"></div></div>
+</section>
+
+
+<section id="view-estadisticas" class="hidden"><div class="stats">
+<div class="stat">💸 Inversión total en insumos<b id="est-inversion">$0.00</b></div>
+<div class="stat">🧾 Ventas realizadas<b id="est-ventas">$0.00</b><span class="small" id="est-numventas"></span></div>
+<div class="stat">📈 Ganancia total<b id="est-ganancia">$0.00</b><span class="small">Ventas − inversión</span></div></div>
+<div class="panel"><h2 style="margin-top:0">📊 Gráfica</h2><div id="est-chart"></div><p class="small" id="est-nota"></p></div></section>
+<!-- SINCRONIZAR -->
+<section id="view-sync" class="hidden">
+<div class="panel"><h2>☁️ Sincronizar con Excel / Google Sheets</h2>
+<p class="small"><b>Usa una hoja de Google NUEVA, distinta a la de la dulcería</b>, para que no se mezclen. Pega aquí la URL de Apps Script de esa hoja nueva (termina en <b>/exec</b>). Sincronización <b>en los dos sentidos</b>. Cada venta, producto e insumo se enviará automáticamente a tu hoja, en pestañas separadas: <b>Productos, Ventas e Insumos</b>. Esa hoja la puedes abrir o descargar como Excel (.xlsx) cuando quieras.</p>
+<label>URL de sincronización</label><input id="syncUrl" placeholder="https://script.google.com/macros/s/.../exec">
+<div class="two"><button class="primary" style="margin:0" onclick="saveSyncUrl()">Guardar y sincronizar ahora</button>
+<button onclick="downloadExcel()" style="padding:15px">⬇️ Descargar Excel (.xls) ahora</button></div>
+<p id="syncStatus" class="small"></p></div>
+<div class="panel"><h3>Cómo conectarlo (una sola vez, 3 minutos)</h3>
+<ol style="line-height:1.9">
+<li>Crea una hoja nueva en <b>sheets.google.com</b> y ponle nombre, ej. <i>Dulcería</i>.</li>
+<li>Menú <b>Extensiones → Apps Script</b>, borra lo que haya y pega el código de abajo.</li>
+<li>Botón <b>Implementar → Nueva implementación → Aplicación web</b>. En "Quién tiene acceso" elige <b>Cualquier persona</b> y dale Implementar.</li>
+<li>Copia la URL que termina en <b>/exec</b>, pégala arriba y guarda.</li>
+</ol>
+<label>Código para Apps Script</label>
+<textarea id="gsCode" readonly style="width:100%;height:220px;border:1px solid #e5e7eb;border-radius:12px;padding:12px;font-family:monospace;font-size:12px"></textarea>
+<button onclick="navigator.clipboard.writeText(document.getElementById('gsCode').value);alert('Código copiado ✅')" style="margin-top:8px">📋 Copiar código</button>
+</div></section>
+</main>
+<script>
+const CATS=['Todos','Rosas eternas','Ramos','Arreglos','Girasoles','Otros'];
+const EMOJI={Todos:'🌹','Rosas eternas':'🌹',Ramos:'💐',Arreglos:'🎀',Girasoles:'🌻',Otros:'🎁'};
+let products=JSON.parse(localStorage.getItem('floreria_productos')||'null')||[
+{nombre:'Rosa eterna individual',precio:25,existencia:10,categoria:'Rosas eternas'},
+{nombre:'Ramo de rosas eternas',precio:85,existencia:5,categoria:'Ramos'}];
+let sales=JSON.parse(localStorage.getItem('floreria_ventas')||'[]');
+let cart=[],cat='Todos',editing=-1,editingIns=-1;
+let insumos=JSON.parse(localStorage.getItem('floreria_insumos')||'[]');
+const $=id=>document.getElementById(id), money=n=>'$'+Number(n).toFixed(2);
+function persist(){ if(typeof queueSync==="function")queueSync();localStorage.setItem('floreria_productos',JSON.stringify(products));localStorage.setItem('floreria_ventas',JSON.stringify(sales));localStorage.setItem('floreria_insumos',JSON.stringify(insumos))}
+function show(v){['cobrar','productos','insumos','ventas','estadisticas','sync'].forEach(x=>{$('view-'+x).classList.toggle('hidden',x!==v);$('tab-'+x).classList.toggle('active',x===v)});render()}
+function total(){return cart.reduce((s,i)=>s+i.precio*i.cantidad,0)}
+function render(){
+ $('cats').innerHTML=['Todos'].map(c=>`<button class="${c===cat?'active':''}" onclick="cat='${c}';render()">${EMOJI[c]||'✨'} ${c}</button>`).join('');
+ $('pc').innerHTML=CATS.slice(1).map(c=>`<option>${c}</option>`).join('');
+ let q=($('search').value||'').toLowerCase();
+ $('grid').innerHTML=products.map((p,i)=>({p,i})).filter(({p})=>(cat==='Todos'||p.categoria===cat)&&p.nombre.toLowerCase().includes(q))
+  .map(({p,i})=>`<button class="card" onclick="add(${i})"><div class="emoji">${EMOJI[p.categoria]||'🍬'}</div><b>${p.nombre}</b><span class="price">${money(p.precio)}</span><div class="stock ${p.existencia<=5?'low':''}">${p.existencia<=0?'Sin existencia':'Existencia: '+p.existencia+(p.existencia<=5?' ⚠️ poco':'')}</div></button>`).join('')||'<p class="small">Sin productos en esta categoría.</p>';
+ $('cart').innerHTML=cart.length?cart.map((it,i)=>`<div class="row"><span>${it.nombre}<br><small>${money(it.precio)}</small></span><span><button onclick="qty(${i},-1)">−</button> ${it.cantidad} <button onclick="qty(${i},1)">+</button></span><b>${money(it.precio*it.cantidad)}</b></div>`).join(''):'<p class="small">Toca un producto para agregarlo.</p>';
+ $('total').textContent=money(total());
+ let rec=parseFloat($('received').value)||0;
+ $('change').textContent=money(Math.max(0,rec-total()));
+ $('ptable').innerHTML=products.map((p,i)=>`<tr><td>${EMOJI[p.categoria]||''} <b>${p.nombre}</b></td><td>${p.categoria}</td><td>${money(p.precio)}</td><td class="${p.existencia<=5?'low':''}">${p.existencia}</td><td><button onclick="edit(${i})">✏️</button> <button onclick="del(${i})">🗑️</button></td></tr>`).join('');
+ let hoy=new Date().toDateString(), t=sales.filter(s=>new Date(s.fecha).toDateString()===hoy);
+ $('st-total').textContent=money(t.reduce((s,x)=>s+x.total,0));
+ $('st-count').textContent=t.length;
+ $('st-efe').textContent=money(t.filter(s=>s.metodo==='Efectivo').reduce((s,x)=>s+x.total,0));
+ $('st-otros').textContent=money(t.filter(s=>s.metodo!=='Efectivo').reduce((s,x)=>s+x.total,0));
+ $('salesList').innerHTML=sales.length?sales.slice().reverse().map(s=>`<div class="row"><span>${new Date(s.fecha).toLocaleString()} · ${s.metodo}<br><small>${s.detalle.map(d=>d.cantidad+' × '+d.nombre).join(', ')}</small></span><b>${money(s.total)}</b></div>`).join(''):'<p class="small">Todavía no hay ventas.</p>';
+ // insumos
+ let paquetes=['General / para todos',...products.map(p=>p.nombre)];
+ let sel=$('in-paquete'), prev=sel.value;
+ sel.innerHTML=paquetes.map(n=>`<option>${n}</option>`).join('');
+ if(paquetes.includes(prev))sel.value=prev;
+ if(!$('in-fecha').value)$('in-fecha').value=new Date().toISOString().slice(0,10);
+ $('ins-total').textContent=money(insumos.reduce((s,x)=>s+x.costo,0));
+ let inversion=insumos.reduce((s,x)=>s+x.costo,0),ventasTot=sales.reduce((s,x)=>s+x.total,0),ganancia=ventasTot-inversion;
+ $('est-inversion').textContent=money(inversion);$('est-ventas').textContent=money(ventasTot);
+ $('est-numventas').textContent=sales.length+' venta(s) en total';
+ let eg=$('est-ganancia');eg.textContent=(ganancia<0?'-':'')+money(Math.abs(ganancia));eg.style.color=ganancia<0?'#dc2626':'#059669';
+ let maxV=Math.max(inversion,ventasTot,Math.abs(ganancia),1);
+ $('est-chart').innerHTML=[['💸 Inversión en insumos',inversion,'#f59e0b'],['🧾 Ventas realizadas',ventasTot,'#db2777'],['📈 Ganancia total',ganancia,ganancia<0?'#dc2626':'#059669']].map(b=>`<div class="bar-row"><div class="bar-label"><span>${b[0]}</span><span>${b[1]<0?'-':''}${money(Math.abs(b[1]))}</span></div><div class="bar-track"><div class="bar-fill" style="width:${Math.abs(b[1])/maxV*100}%;background:${b[2]}"></div></div></div>`).join('');
+ $('est-nota').textContent=ganancia>=0?'✅ Ya recuperaste tu inversión y llevas '+money(ganancia)+' de ganancia.':'⏳ Te faltan '+money(Math.abs(ganancia))+' en ventas para recuperar tu inversión.';
+
+ $('ins-count').textContent=insumos.length;
+ let iq=($('insSearch').value||'').toLowerCase();
+ $('insTable').innerHTML=insumos.map((x,i)=>({x,i})).filter(({x})=>(x.nombre+' '+x.paquete).toLowerCase().includes(iq))
+  .map(({x,i})=>`<tr><td><b>${x.nombre}</b>${x.proveedor?'<br><small>'+x.proveedor+'</small>':''}</td><td>${x.paquete}</td><td>${x.cantidad} ${x.unidad}</td><td class="${x.queda<=0?'low':''}">${x.queda} ${x.unidad}</td><td>${money(x.costo)}</td><td>${x.cantidad?money(x.costo/x.cantidad):'-'}</td><td>${x.fecha||''}</td><td><button onclick="editInsumo(${i})">✏️</button> <button onclick="delInsumo(${i})">🗑️</button></td></tr>`).join('')
+  ||'<tr><td colspan="8" class="small">Todavía no registras insumos.</td></tr>';
+ $('insResumen').innerHTML=paquetes.map(n=>{
+   let list=insumos.filter(x=>x.paquete===n); if(!list.length)return '';
+   let prod=products.find(p=>p.nombre===n);
+   return `<div class="row"><span>${n}<br><small>${list.length} insumo(s)</small></span><b>${money(list.reduce((s,x)=>s+x.costo,0))}</b></div>`;
+ }).join('')||'<p class="small">Agrega insumos y aquí verás cuánto llevas invertido en cada paquete.</p>';
+ persist();
+}
+function add(i){let p=products[i],ex=cart.find(x=>x.idx===i);
+ if(p.existencia<=((ex&&ex.cantidad)||0))return alert('Ya no hay existencia de '+p.nombre);
+ if(ex)ex.cantidad++;else cart.push({idx:i,nombre:p.nombre,precio:p.precio,cantidad:1});render()}
+function qty(i,d){cart[i].cantidad+=d;if(cart[i].cantidad<=0)cart.splice(i,1);render()}
+function addManual(){let n=$('mn').value.trim()||'Producto manual',p=parseFloat($('mp').value)||0,g=parseFloat($('mg').value)||0;
+ if(!p)return alert('Pon el precio');
+ if(g>0){cart.push({idx:-1,nombre:n+' '+g+'g',precio:+(p*g/1000).toFixed(2),cantidad:1})}
+ else cart.push({idx:-1,nombre:n,precio:p,cantidad:1});
+ $('mn').value=$('mp').value=$('mg').value='';render()}
+function bill(n){$('received').value=n;render()} function billExact(){$('received').value=total();render()}
+function checkout(){if(!cart.length)return alert('Agrega un producto al ticket');
+ let t=total(),rec=parseFloat($('received').value)||0,metodo=$('pay').value;
+ if(metodo==='Efectivo'&&rec<t)return alert('Falta dinero: faltan '+money(t-rec));
+ cart.forEach(it=>{if(it.idx>=0)products[it.idx].existencia-=it.cantidad});
+ sales.push({fecha:new Date().toISOString(),total:t,metodo,recibido:rec,cambio:Math.max(0,rec-t),
+  detalle:cart.map(it=>({nombre:it.nombre,cantidad:it.cantidad,precio:it.precio}))});
+ alert('✅ Venta cobrada '+money(t)+(metodo==='Efectivo'?'\nCambio: '+money(rec-t):''));
+ cart=[];$('received').value='';render()}
+function edit(i){editing=i;$('formTitle').textContent='Editar producto';$('pn').value=products[i].nombre;$('pc').value=products[i].categoria;$('pp').value=products[i].precio;$('ps').value=products[i].existencia;window.scrollTo(0,0)}
+function cancelEdit(){editing=-1;$('formTitle').textContent='Agregar producto';$('pn').value=$('pp').value=$('ps').value=''}
+function del(i){if(confirm('¿Borrar '+products[i].nombre+'?')){products.splice(i,1);cart=[];render()}}
+function saveProduct(){let p={nombre:$('pn').value.trim(),categoria:$('pc').value,precio:parseFloat($('pp').value)||0,existencia:parseInt($('ps').value)||0};
+ if(!p.nombre||!p.precio)return alert('Pon nombre y precio');
+ if(editing>=0)products[editing]=p;else products.push(p);cancelEdit();render()}
+function exportCSV(){let csv='Fecha,Total,Metodo,Recibido,Cambio,Detalle\n'+sales.map(s=>[s.fecha,s.total,s.metodo,s.recibido,s.cambio,'"'+s.detalle.map(d=>d.cantidad+' x '+d.nombre).join('; ')+'"'].join(',')).join('\n');
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='ventas_floreria.csv';a.click()}
+
+function saveInsumo(){
+ let cantidad=parseFloat($('in-cantidad').value)||0;
+ let queda=$('in-queda').value===''?cantidad:(parseFloat($('in-queda').value)||0);
+ let x={nombre:$('in-nombre').value.trim(),paquete:$('in-paquete').value,cantidad,
+  unidad:$('in-unidad').value,costo:parseFloat($('in-costo').value)||0,
+  proveedor:$('in-proveedor').value.trim(),fecha:$('in-fecha').value,queda};
+ if(!x.nombre)return alert('Pon qué compraste');
+ if(editingIns>=0)insumos[editingIns]=x;else insumos.push(x);
+ cancelInsumo();render()}
+function editInsumo(i){editingIns=i;let x=insumos[i];
+ $('insFormTitle').textContent='Editar insumo';
+ $('in-nombre').value=x.nombre;$('in-paquete').value=x.paquete;$('in-cantidad').value=x.cantidad;
+ $('in-unidad').value=x.unidad;$('in-costo').value=x.costo;$('in-proveedor').value=x.proveedor||'';
+ $('in-fecha').value=x.fecha||'';$('in-queda').value=x.queda;window.scrollTo(0,0)}
+function delInsumo(i){if(confirm('¿Borrar '+insumos[i].nombre+'?')){insumos.splice(i,1);render()}}
+function cancelInsumo(){editingIns=-1;$('insFormTitle').textContent='Agregar insumo';
+ ['in-nombre','in-cantidad','in-costo','in-proveedor','in-queda'].forEach(id=>$(id).value='')}
+
+// ===== SINCRONIZACIÓN EXCEL / GOOGLE SHEETS =====
+const GS_CODE = `function leer(nombre){
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(nombre);
+  if(!sh || sh.getLastRow()<2) return [];
+  return sh.getDataRange().getValues().slice(1)
+    .filter(function(f){ return f.join('')!==''; })
+    .map(function(f){ return f.map(function(c){
+      return (c instanceof Date) ? c.toISOString() : c; }); });
+}
+function doGet(){
+  var datos = {
+    products: leer('Productos').map(function(f){ return {
+      nombre:String(f[0]), categoria:String(f[1]||'Otros'),
+      precio:Number(f[2])||0, existencia:Number(f[3])||0 }; }),
+    sales: leer('Ventas').map(function(f){ return {
+      fecha:String(f[0]), total:Number(f[1])||0, metodo:String(f[2]||'Efectivo'),
+      recibido:Number(f[3])||0, cambio:Number(f[4])||0,
+      detalle:String(f[5]||'').split(';').filter(Boolean).map(function(d){
+        var m=d.trim().match(/^(\d+)\s*x\s*(.+)$/);
+        return m? {cantidad:Number(m[1]), nombre:m[2], precio:0}
+                : {cantidad:1, nombre:d.trim(), precio:0}; }) }; }),
+    insumos: leer('Insumos').map(function(f){ return {
+      nombre:String(f[0]), paquete:String(f[1]||'General / para todos'),
+      cantidad:Number(f[2])||0, unidad:String(f[3]||'piezas'),
+      queda:Number(f[4])||0, costo:Number(f[5])||0,
+      proveedor:String(f[7]||''),
+      fecha:(function(v){ var d=new Date(v);
+        return isNaN(d)? String(v||'').slice(0,10)
+          : Utilities.formatDate(d, Session.getScriptTimeZone(), 'yyyy-MM-dd'); })(f[8]) }; })
+  };
+  return ContentService.createTextOutput(JSON.stringify(datos))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+function doPost(e){
+  if(!e || !e.postData) return ContentService.createTextOutput('Sin datos');
+  var d = JSON.parse(e.postData.contents);
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  function hoja(nombre, encabezados, filas){
+    var sh = ss.getSheetByName(nombre) || ss.insertSheet(nombre);
+    sh.clearContents();
+    sh.getRange(1,1,1,encabezados.length).setValues([encabezados]).setFontWeight('bold');
+    if(filas.length) sh.getRange(2,1,filas.length,encabezados.length).setValues(filas);
+    sh.autoResizeColumns(1, encabezados.length);
+  }
+  hoja('Productos', ['Producto','Categoría','Precio','Existencia'],
+    d.products.map(function(p){return [p.nombre,p.categoria,p.precio,p.existencia]}));
+  hoja('Ventas', ['Fecha','Total','Método','Recibido','Cambio','Detalle'],
+    d.sales.map(function(v){return [v.fecha,v.total,v.metodo,v.recibido,v.cambio,
+      v.detalle.map(function(x){return x.cantidad+' x '+x.nombre}).join('; ')]}));
+  hoja('Insumos', ['Insumo','Paquete','Cantidad','Unidad','Queda','Costo','Costo unitario','Proveedor','Fecha'],
+    d.insumos.map(function(x){return [x.nombre,x.paquete,x.cantidad,x.unidad,x.queda,x.costo,
+      x.cantidad? x.costo/x.cantidad : '', x.proveedor||'', x.fecha||'']}));
+  return ContentService.createTextOutput('OK');
+}`;
+let syncTimer=null, lastHash=null, syncReady=false, applyingRemote=false;
+function dataHash(d){return JSON.stringify([d.products,d.sales.map(v=>[v.fecha,v.total,v.metodo]),d.insumos])}
+function localData(){return {products,sales,insumos}}
+function syncStatus(t){let e=$('syncStatus'); if(e)e.textContent=t}
+function saveSyncUrl(){localStorage.setItem('floreria_syncUrl',$('syncUrl').value.trim());syncReady=false;pullFromSheet(true)}
+function syncNow(manual){
+  let url=localStorage.getItem('floreria_syncUrl')||'';
+  if(!url){ if(manual)alert('Primero pega la URL que termina en /exec'); return; }
+  if(!syncReady && !manual) return;
+  syncStatus('⏳ Sincronizando...');
+  fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},
+    body:JSON.stringify(localData())})
+   .then(()=>{lastHash=dataHash(localData());syncReady=true;
+     syncStatus('✅ Sincronizado en los dos sentidos · '+new Date().toLocaleTimeString())})
+   .catch(()=>syncStatus('⚠️ Sin conexión, se reintentará solo'));
+}
+function queueSync(){ if(applyingRemote) return;
+  clearTimeout(syncTimer); syncTimer=setTimeout(()=>syncNow(false),1500)}
+function pullFromSheet(manual){
+  let url=localStorage.getItem('floreria_syncUrl')||'';
+  if(!url) return;
+  fetch(url).then(r=>r.json()).then(d=>{
+    if(!d || !Array.isArray(d.products)) throw 0;
+    let remoteHash=dataHash(d), localHash=dataHash(localData());
+    if(remoteHash===lastHash){ syncReady=true; return; }
+    if(lastHash===null || localHash===lastHash){
+      if(d.products.length || d.sales.length || d.insumos.length){
+        applyingRemote=true;
+        products=d.products; sales=d.sales; insumos=d.insumos; cart=[];
+        localStorage.setItem('floreria_productos',JSON.stringify(products));
+        localStorage.setItem('floreria_ventas',JSON.stringify(sales));
+        localStorage.setItem('floreria_insumos',JSON.stringify(insumos));
+        render(); applyingRemote=false;
+      }
+      lastHash=remoteHash; syncReady=true;
+      syncStatus('✅ Sincronizado en los dos sentidos · '+new Date().toLocaleTimeString());
+    } else { syncNow(false); }
+  }).catch(()=>{ if(manual) syncStatus('⚠️ No pude leer la hoja. ¿Pegaste el código en la hoja NUEVA y publicaste la aplicación web?');
+    else if(!syncReady){syncReady=true;} });
+}
+setInterval(()=>pullFromSheet(false),12000);
+function downloadExcel(){
+  function tabla(titulo,cols,filas){return '<h2>'+titulo+'</h2><table border="1"><tr>'+cols.map(c=>'<th>'+c+'</th>').join('')+'</tr>'+filas.map(f=>'<tr>'+f.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</table><br>'}
+  let html='<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body>'
+   +tabla('Productos',['Producto','Categoría','Precio','Existencia'],products.map(p=>[p.nombre,p.categoria,p.precio,p.existencia]))
+   +tabla('Ventas',['Fecha','Total','Método','Recibido','Cambio','Detalle'],sales.map(v=>[new Date(v.fecha).toLocaleString(),v.total,v.metodo,v.recibido,v.cambio,v.detalle.map(d=>d.cantidad+' x '+d.nombre).join('; ')]))
+   +tabla('Insumos',['Insumo','Paquete','Cantidad','Unidad','Queda','Costo','Proveedor','Fecha'],insumos.map(x=>[x.nombre,x.paquete,x.cantidad,x.unidad,x.queda,x.costo,x.proveedor||'',x.fecha||'']))
+   +'</body></html>';
+  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+html],{type:'application/vnd.ms-excel'}));
+  a.download='floreria_'+new Date().toISOString().slice(0,10)+'.xls';a.click();
+}
+
+$('gsCode').value=GS_CODE; $('syncUrl').value=localStorage.getItem('floreria_syncUrl')||'';
+render();
+if(localStorage.getItem('floreria_syncUrl')) pullFromSheet(false); else syncReady=true;
+</script></body></html>
