@@ -154,7 +154,11 @@ const $=id=>document.getElementById(id), money=n=>'$'+Number(n).toFixed(2);
 function persist(){ if(typeof queueSync==="function")queueSync();localStorage.setItem('floreria_productos',JSON.stringify(products));localStorage.setItem('floreria_ventas',JSON.stringify(sales));localStorage.setItem('floreria_insumos',JSON.stringify(insumos))}
 function show(v){['cobrar','productos','insumos','ventas','estadisticas','sync'].forEach(x=>{$('view-'+x).classList.toggle('hidden',x!==v);$('tab-'+x).classList.toggle('active',x===v)});render()}
 function total(){return cart.reduce((s,i)=>s+i.precio*i.cantidad,0)}
+function cleanSales(){sales.forEach(v=>{(v.detalle||[]).forEach(d=>{
+   let m; while((m=String(d.nombre).match(/^(\d+)\s*[x×]\s*(.+)$/))){d.cantidad=Number(m[1]);d.nombre=m[2];}
+  })})}
 function render(){
+ cleanSales();
  $('cats').innerHTML=['Todos'].map(c=>`<button class="${c===cat?'active':''}" onclick="cat='${c}';render()">${EMOJI[c]||'✨'} ${c}</button>`).join('');
  $('pc').innerHTML=CATS.slice(1).map(c=>`<option>${c}</option>`).join('');
  let q=($('search').value||'').toLowerCase();
@@ -262,9 +266,10 @@ function doGet(){
       fecha:String(f[0]), total:Number(f[1])||0, metodo:String(f[2]||'Efectivo'),
       recibido:Number(f[3])||0, cambio:Number(f[4])||0,
       detalle:String(f[5]||'').split(';').filter(Boolean).map(function(d){
-        var m=d.trim().match(/^(\d+)\s*x\s*(.+)$/);
-        return m? {cantidad:Number(m[1]), nombre:m[2], precio:0}
-                : {cantidad:1, nombre:d.trim(), precio:0}; }) }; }),
+        var partes=d.trim().split(/\s*[x×]\s*/), cant=1;
+        while(partes.length>1 && partes[0]!=='' && !isNaN(Number(partes[0]))){
+          cant=Number(partes.shift()); }
+        return {cantidad:cant, nombre:partes.join(' x '), precio:0}; }) }; }),
     insumos: leer('Insumos').map(function(f){ return {
       nombre:String(f[0]), paquete:String(f[1]||'General / para todos'),
       cantidad:Number(f[2])||0, unidad:String(f[3]||'piezas'),
