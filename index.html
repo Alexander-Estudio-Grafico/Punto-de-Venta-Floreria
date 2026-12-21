@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Florería Lunaria - Detalles que duran</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Crect%20width%3D%27100%27%20height%3D%27100%27%20rx%3D%2722%27%20fill%3D%27black%27/%3E%3Ctext%20x%3D%2750%27%20y%3D%2772%27%20font-size%3D%2762%27%20text-anchor%3D%27middle%27%3E%F0%9F%8C%B9%3C/text%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 body{margin:0;background:#fff7ed;color:#1f2937}
@@ -154,9 +155,7 @@ const $=id=>document.getElementById(id), money=n=>'$'+Number(n).toFixed(2);
 function persist(){ if(typeof queueSync==="function")queueSync();localStorage.setItem('floreria_productos',JSON.stringify(products));localStorage.setItem('floreria_ventas',JSON.stringify(sales));localStorage.setItem('floreria_insumos',JSON.stringify(insumos))}
 function show(v){['cobrar','productos','insumos','ventas','estadisticas','sync'].forEach(x=>{$('view-'+x).classList.toggle('hidden',x!==v);$('tab-'+x).classList.toggle('active',x===v)});render()}
 function total(){return cart.reduce((s,i)=>s+i.precio*i.cantidad,0)}
-function cleanSales(){sales.forEach(v=>{(v.detalle||[]).forEach(d=>{
-   let m; while((m=String(d.nombre).match(/^(\d+)\s*[x×]\s*(.+)$/))){d.cantidad=Number(m[1]);d.nombre=m[2];}
-  })})}
+function cleanSales(){sales.forEach(v=>{(v.detalle||[]).forEach(d=>{let m;while((m=String(d.nombre).match(/^(\d+)\s*[x×]\s*(.+)$/))){d.cantidad=Number(m[1]);d.nombre=m[2];}})})}
 function render(){
  cleanSales();
  $('cats').innerHTML=['Todos'].map(c=>`<button class="${c===cat?'active':''}" onclick="cat='${c}';render()">${EMOJI[c]||'✨'} ${c}</button>`).join('');
@@ -266,10 +265,9 @@ function doGet(){
       fecha:String(f[0]), total:Number(f[1])||0, metodo:String(f[2]||'Efectivo'),
       recibido:Number(f[3])||0, cambio:Number(f[4])||0,
       detalle:String(f[5]||'').split(';').filter(Boolean).map(function(d){
-        var partes=d.trim().split(/\s*[x×]\s*/), cant=1;
-        while(partes.length>1 && partes[0]!=='' && !isNaN(Number(partes[0]))){
-          cant=Number(partes.shift()); }
-        return {cantidad:cant, nombre:partes.join(' x '), precio:0}; }) }; }),
+        var m=d.trim().match(/^(\d+)\s*x\s*(.+)$/);
+        return m? {cantidad:Number(m[1]), nombre:m[2], precio:0}
+                : {cantidad:1, nombre:d.trim(), precio:0}; }) }; }),
     insumos: leer('Insumos').map(function(f){ return {
       nombre:String(f[0]), paquete:String(f[1]||'General / para todos'),
       cantidad:Number(f[2])||0, unidad:String(f[3]||'piezas'),
