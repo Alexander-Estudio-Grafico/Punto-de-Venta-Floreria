@@ -36,6 +36,41 @@ label{font-weight:700;font-size:14px}.two{display:grid;grid-template-columns:1fr
 .bar-row{margin:18px 0}.bar-label{display:flex;justify-content:space-between;font-weight:800;margin-bottom:6px}
 .bar-track{background:#f3f4f6;border-radius:999px;height:34px;overflow:hidden}
 .bar-fill{height:100%;border-radius:999px;transition:width .4s}
+
+/* Responsivo movil */
+html{-webkit-text-size-adjust:100%}
+img{max-width:100%}
+@media(max-width:900px){
+ header{padding:12px 14px;position:sticky;top:0;z-index:50}
+ header h1{font-size:20px}
+ nav{width:100%;overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+ nav::-webkit-scrollbar{display:none}
+ nav button{flex:0 0 auto;padding:10px 14px;font-size:14px;min-height:44px}
+ main{padding:10px}
+ .pos{gap:12px}
+}
+@media(max-width:600px){
+ .grid{grid-template-columns:repeat(2,1fr);gap:10px}
+ .card{padding:12px;border-radius:14px;min-height:118px}
+ .emoji{font-size:28px}.card b{font-size:15px}.price{font-size:20px}
+ .panel{padding:14px;border-radius:14px}
+ .stats{grid-template-columns:repeat(2,1fr);gap:10px}
+ .stat{padding:12px}.stat b{font-size:21px}
+ .row{flex-wrap:wrap}
+ .row>span:first-child{flex:1 1 55%;min-width:0;overflow-wrap:anywhere}
+ button{min-height:42px}
+ .bills button{flex:1 1 18%}
+ input,select{font-size:16px;padding:12px 10px}
+ .total{font-size:30px}
+ .primary{padding:16px;font-size:18px;position:sticky;bottom:10px;box-shadow:0 6px 18px #0003}
+ table{font-size:13px}th,td{padding:7px 5px}
+ .bar-label{font-size:14px}
+ h2{font-size:19px}
+}
+@media(max-width:380px){
+ .grid{grid-template-columns:repeat(2,1fr);gap:8px}
+ header h1{font-size:18px}
+}
 </style></head><body>
 <header><h1>🌹 Florería Lunaria <span style="font-size:15px;font-weight:600;opacity:.85">- Detalles que duran</span></h1>
 <nav><button id="tab-cobrar" class="active" onclick="show('cobrar')">Cobrar</button>
@@ -51,7 +86,7 @@ label{font-weight:700;font-size:14px}.two{display:grid;grid-template-columns:1fr
 <input id="search" placeholder="🔎 Buscar producto..." oninput="render()">
 <div class="cats" id="cats"></div><div class="grid" id="grid"></div>
 <div class="panel" style="margin-top:16px"><h3>➕ Producto manual / a granel</h3>
-<div class="two"><div><label>Nombre</label><input id="mn" placeholder="Ej. Rosa eterna suelta"></div>
+<div class="two"><div><label>Nombre</label><input id="mn" placeholder="Ej. Gomitas a granel"></div>
 <div><label>Precio o precio por kilo</label><input id="mp" type="number" placeholder="0"></div></div>
 <div class="two"><div><label>Gramos (solo granel, opcional)</label><input id="mg" type="number" placeholder="Ej. 250"></div>
 <div><label>&nbsp;</label><button class="primary" style="margin:0;padding:13px" onclick="addManual()">Agregar al ticket</button></div></div>
@@ -87,7 +122,7 @@ label{font-weight:700;font-size:14px}.two{display:grid;grid-template-columns:1fr
 <div class="stat">Insumos registrados<b id="ins-count">0</b></div>
 </div>
 <div class="panel"><h2 id="insFormTitle">Agregar insumo</h2>
-<div class="two"><div><label>¿Qué compraste?</label><input id="in-nombre" placeholder="Ej. Listón satinado, papel coreano, palitos..."></div>
+<div class="two"><div><label>¿Qué compraste?</label><input id="in-nombre" placeholder="Ej. Bolsas de celofán, gomitas, listón..."></div>
 <div><label>¿Para qué paquete es?</label><select id="in-paquete"></select></div></div>
 <div class="two"><div><label>Cantidad que compraste</label><input id="in-cantidad" type="number" placeholder="Ej. 100"></div>
 <div><label>Unidad</label><select id="in-unidad"><option>piezas</option><option>bolsas</option><option>paquetes</option><option>kg</option><option>gramos</option><option>litros</option><option>metros</option><option>cajas</option></select></div></div>
@@ -146,14 +181,14 @@ label{font-weight:700;font-size:14px}.two{display:grid;grid-template-columns:1fr
 <!-- SINCRONIZAR -->
 <section id="view-sync" class="hidden">
 <div class="panel"><h2>☁️ Sincronizar con Excel / Google Sheets</h2>
-<p class="small"><b>Usa una hoja de Google NUEVA, distinta a la de la dulcería</b>, para que no se mezclen. Pega aquí la URL de Apps Script de esa hoja nueva (termina en <b>/exec</b>). Sincronización <b>en los dos sentidos</b>. Cada venta, producto e insumo se enviará automáticamente a tu hoja, en pestañas separadas: <b>Productos, Ventas e Insumos</b>. Esa hoja la puedes abrir o descargar como Excel (.xlsx) cuando quieras.</p>
+<p class="small">Pega aquí la URL de tu Apps Script (termina en <b>/exec</b>). Sincronización <b>en los dos sentidos</b>: lo que cambies aquí se ve en tu hoja, y lo que edites en la hoja (Productos, Ventas e Insumos) se refleja aquí en unos segundos.</p>
 <label>URL de sincronización</label><input id="syncUrl" placeholder="https://script.google.com/macros/s/.../exec">
 <div class="two"><button class="primary" style="margin:0" onclick="saveSyncUrl()">Guardar y sincronizar ahora</button>
 <button onclick="downloadExcel()" style="padding:15px">⬇️ Descargar Excel (.xls) ahora</button></div>
 <p id="syncStatus" class="small"></p></div>
 <div class="panel"><h3>Cómo conectarlo (una sola vez, 3 minutos)</h3>
 <ol style="line-height:1.9">
-<li>Crea una hoja nueva en <b>sheets.google.com</b> y ponle nombre, ej. <i>Dulcería</i>.</li>
+<li>Crea una hoja nueva en <b>sheets.google.com</b> y ponle nombre, ej. <i>Florería</i>.</li>
 <li>Menú <b>Extensiones → Apps Script</b>, borra lo que haya y pega el código de abajo.</li>
 <li>Botón <b>Implementar → Nueva implementación → Aplicación web</b>. En "Quién tiene acceso" elige <b>Cualquier persona</b> y dale Implementar.</li>
 <li>Copia la URL que termina en <b>/exec</b>, pégala arriba y guarda.</li>
@@ -177,7 +212,9 @@ const $=id=>document.getElementById(id), money=n=>'$'+Number(n).toFixed(2);
 function persist(){ if(typeof queueSync==="function")queueSync();localStorage.setItem('floreria_productos',JSON.stringify(products));localStorage.setItem('floreria_ventas',JSON.stringify(sales));localStorage.setItem('floreria_insumos',JSON.stringify(insumos));localStorage.setItem('floreria_pedidos',JSON.stringify(pedidos))}
 function show(v){['cobrar','productos','insumos','ventas','pedidos','estadisticas','sync'].forEach(x=>{$('view-'+x).classList.toggle('hidden',x!==v);$('tab-'+x).classList.toggle('active',x===v)});render()}
 function total(){return cart.reduce((s,i)=>s+i.precio*i.cantidad,0)}
-function cleanSales(){sales.forEach(v=>{(v.detalle||[]).forEach(d=>{let m;while((m=String(d.nombre).match(/^(\d+)\s*[x×]\s*(.+)$/))){d.cantidad=Number(m[1]);d.nombre=m[2];}})})}
+function cleanSales(){sales.forEach(v=>{(v.detalle||[]).forEach(d=>{
+   let m; while((m=String(d.nombre).match(/^(\d+)\s*[x×]\s*(.+)$/))){d.cantidad=Number(m[1]);d.nombre=m[2];}
+  })})}
 function render(){
  cleanSales();
  $('cats').innerHTML=['Todos'].map(c=>`<button class="${c===cat?'active':''}" onclick="cat='${c}';render()">${EMOJI[c]||'✨'} ${c}</button>`).join('');
@@ -288,9 +325,10 @@ function doGet(){
       fecha:String(f[0]), total:Number(f[1])||0, metodo:String(f[2]||'Efectivo'),
       recibido:Number(f[3])||0, cambio:Number(f[4])||0,
       detalle:String(f[5]||'').split(';').filter(Boolean).map(function(d){
-        var m=d.trim().match(/^(\d+)\s*x\s*(.+)$/);
-        return m? {cantidad:Number(m[1]), nombre:m[2], precio:0}
-                : {cantidad:1, nombre:d.trim(), precio:0}; }) }; }),
+        var partes=d.trim().split(/\s*[x×]\s*/), cant=1;
+        while(partes.length>1 && partes[0]!=='' && !isNaN(Number(partes[0]))){
+          cant=Number(partes.shift()); }
+        return {cantidad:cant, nombre:partes.join(' x '), precio:0}; }) }; }),
     pedidos: leer('Pedidos').map(function(f){ return {
       cliente:String(f[0]), detalle:String(f[1]), fecha:String(f[2]||'').slice(0,10),
       total:Number(f[3])||0, anticipo:Number(f[4])||0, estado:String(f[5]||'Pendiente'),
@@ -299,8 +337,7 @@ function doGet(){
       nombre:String(f[0]), paquete:String(f[1]||'General / para todos'),
       cantidad:Number(f[2])||0, unidad:String(f[3]||'piezas'),
       queda:Number(f[4])||0, costo:Number(f[5])||0,
-      proveedor:String(f[7]||''),
-      fecha:(function(v){ var d=new Date(v);
+      proveedor:String(f[7]||''), fecha:(function(v){ var d=new Date(v);
         return isNaN(d)? String(v||'').slice(0,10)
           : Utilities.formatDate(d, Session.getScriptTimeZone(), 'yyyy-MM-dd'); })(f[8]) }; })
   };
@@ -356,6 +393,7 @@ function pullFromSheet(manual){
     let remoteHash=dataHash(d), localHash=dataHash(localData());
     if(remoteHash===lastHash){ syncReady=true; return; }
     if(lastHash===null || localHash===lastHash){
+      // La hoja cambió (o es la primera carga): traer a la página
       if(d.products.length || d.sales.length || d.insumos.length){
         applyingRemote=true;
         products=d.products; sales=d.sales; insumos=d.insumos; if(Array.isArray(d.pedidos))pedidos=d.pedidos; cart=[];
@@ -366,8 +404,11 @@ function pullFromSheet(manual){
       }
       lastHash=remoteHash; syncReady=true;
       syncStatus('✅ Sincronizado en los dos sentidos · '+new Date().toLocaleTimeString());
-    } else { syncNow(false); }
-  }).catch(()=>{ if(manual) syncStatus('⚠️ No pude leer la hoja. ¿Pegaste el código en la hoja NUEVA y publicaste la aplicación web?');
+    } else {
+      // Cambió en los dos lados: gana la página y se sube
+      syncNow(false);
+    }
+  }).catch(()=>{ if(manual) syncStatus('⚠️ No pude leer la hoja. ¿Actualizaste el código y publicaste Nueva versión?');
     else if(!syncReady){syncReady=true;} });
 }
 setInterval(()=>pullFromSheet(false),12000);
